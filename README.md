@@ -12,23 +12,27 @@ Powered by [cdd-boilerplate](https://github.com/ruphware/cdd-boilerplate).
 
 ## 30-second path
 
-```sh
-# 1) Install (Codex + Claude defaults)
+Run in your terminal:
+
+```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/ruphware/cdd-skills/main/install-remote.sh) --all
+```
 
-# 2) Runtime permissions so the run does not stall on tool prompts:
-#    Codex  → Permissions: approve for me
-#    Claude → permission mode: Auto
+`--all` targets existing runtime homes only. On a first install, see the [runtime-specific install note](#fastest-no-clone) below.
 
-# 3) In a CDD repo: plan → readiness check → autonomous run
+Set runtime permissions for unattended work: Codex **Permissions → approve for me**, or Claude **permission mode → Auto**.
+
+Then enter these prompts in your coding agent, inside a CDD repo:
+
+```text
 $cdd-plan docs/specs/blueprint.md into TODO.md
 $cdd-audit TODO.md and confirm cdd-master-chef readiness
-$cdd-master-chef TODO.md all steps, session gpt-5.6 max builder gpt-5.6 high, worktree and branch todo-123
+$cdd-master-chef TODO.md all steps, builder gpt-6.1-sol xhigh, worktree and branch todo-123
 ```
 
 Use `$cdd-*` in Codex; `/cdd-*` (or your runtime's skill entry) in Claude Code.
 
-Swap the model names for whatever your session actually runs. Session model must match the live session.
+Choose a Builder model and thinking level available in your runtime. If you specify a session model, it must match the live session.
 
 ---
 
@@ -40,7 +44,7 @@ Built for unattended runs you can still merge after review.
 |---|---|
 | **What it does** | Walks runnable TODO steps end to end in a branch-backed worktree |
 | **Why trust it** | One kickoff approval, paced execution, checks, commits, mission report |
-| **Budget** | Predictable token use from careful pacing, not a free-form agent ramble |
+| **Budget** | Approved step count bounds the run; token usage varies with the work |
 | **Required input** | A CDD TODO from `$cdd-plan` (or equivalent chunked steps). No plan, no run. |
 
 ### Prerequisites, then how the run stays reviewable
@@ -54,14 +58,14 @@ Built for unattended runs you can still merge after review.
 7. **Wave-parallel (opt-in):** TODO steps annotated with `touches:`, plus `deps:` where ordering matters, can run declared-disjoint work as bounded waves with a serial merge queue.
 8. **Mission report** records completed steps, checks, pushes, decisions, and next actions.
 
-```sh
+```text
 $cdd-plan docs/specs/blueprint.md into TODO.md
 $cdd-audit TODO.md and confirm cdd-master-chef readiness
-$cdd-master-chef TODO.md all steps, session gpt-5.6 max builder gpt-5.6 high, worktree and branch todo-123
+$cdd-master-chef TODO.md all steps, builder gpt-6.1-sol xhigh, worktree and branch todo-123
 ```
 
 > [!NOTE]
-> Session model must match the running session. Example above uses `gpt-5.6 max` + builder `gpt-5.6 high`; change both to your stack.
+> Example above uses builder `gpt-6.1-sol xhigh`; adjust it to your stack. If you specify a session model, it must match the running session.
 >
 > Runtime tool permissions are separate from Master Chef's one-time kickoff approval. For long runs, set Codex **Permissions → approve for me**, or Claude **permission mode → Auto**, so shell/tool calls do not block overnight.
 
@@ -115,6 +119,8 @@ Core loop: boot context, plan work, implement one step, audit the result. Master
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/ruphware/cdd-skills/main/install-remote.sh) --all
 ```
+
+`--all` installs into `~/.agents/skills` and `~/.claude/skills` only when their parent runtime homes already exist. If `~/.claude` is missing, replace `--all` with `--runtime claude`; the installer creates the directory. Use `--runtime codex` for a first Codex install. With a local clone, run `./scripts/install.sh --runtime claude` (or `--runtime codex`).
 
 Update:
 
