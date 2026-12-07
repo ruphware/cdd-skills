@@ -178,7 +178,4 @@ Free-to-use-adjust-just-don't-blame-me-for-anything-license. ✌️
 
 ---
 
-[![CDD Project](https://img.shields.io/badge/CDD-Project-ecc569?style=flat-square&labelColor=0d1a26)](https://github.com/ruphware/cdd-boilerplate)
-[![CDD Skills](https://img.shields.io/badge/CDD-Skills-ecc569?style=flat-square&labelColor=0d1a26)](https://github.com/ruphware/cdd-skills)
-
-*Structured [`CDD Project`](https://github.com/ruphware/cdd-boilerplate) + [`CDD Skills`](https://github.com/ruphware/cdd-skills) workflow via local [`AGENTS.md`](./AGENTS.md).*
+<sup>Built with [CDD](https://github.com/ruphware/cdd-boilerplate) · contract in [`AGENTS.md`](./AGENTS.md) · start with [`$cdd-boot`](https://github.com/ruphware/cdd-skills)</sup>

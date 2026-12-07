@@ -64,18 +64,14 @@ Source `boilerplate`: materialize per `## Canonical bootstrap source` and keep i
 | `docs/specs/prd.md` | target repo | none | fill from the actual product reality; never carry boilerplate placeholders forward |
 | `docs/specs/blueprint.md` | target repo | none | fill from the actual architecture reality; never carry boilerplate placeholders forward |
 
-README footer rule: fresh/bootstrap repos require the block below near the bottom, so the runbook stays primary and the CDD contract stays present but low-visibility. In adoption, get the user's explicit yes before proposing or applying it, then add or move the full block near the bottom of the current `README.md`. Never duplicate it when the block or its badges already exist.
+README footer rule: fresh/bootstrap repos require the block below at the very bottom, so the runbook stays primary and the CDD contract stays present but low-visibility. In adoption, get the user's explicit yes before proposing or applying it, then add or move the block to the bottom of the current `README.md`. Never duplicate it; replace any older CDD footer (badges, skill list) with it, leaving no residue.
 
 README footer block (exact):
 
 ```md
-___
+---
 
-[![CDD Project](https://img.shields.io/badge/CDD-Project-ecc569?style=flat-square&labelColor=0d1a26)](https://github.com/ruphware/cdd-boilerplate)
-[![CDD Skills](https://img.shields.io/badge/CDD-Skills-ecc569?style=flat-square&labelColor=0d1a26)](https://github.com/ruphware/cdd-skills)
-
-<sup>This repo follows the [`CDD Project`](https://github.com/ruphware/cdd-boilerplate) + [`CDD Skills`](https://github.com/ruphware/cdd-skills) workflow with the local [`AGENTS.md`](./AGENTS.md) contract.</sup>
-<sup>Start with `$cdd-boot`. Use `$cdd-audit` for implementation or codebase audits, `$cdd-plan` + `$cdd-implement` for feature work, and `$cdd-maintain` for doc drift, codebase cleanup, index refresh, refactor architecture audit, and upkeep.</sup>
+<sup>Built with [CDD](https://github.com/ruphware/cdd-boilerplate) · contract in [`AGENTS.md`](./AGENTS.md) · start with [`$cdd-boot`](https://github.com/ruphware/cdd-skills)</sup>
 ```
 
 ## Intent and assumption checkpoint
