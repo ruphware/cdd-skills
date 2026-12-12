@@ -58,6 +58,7 @@ MASTER_CHEF_FILES = (
     "CONTRACT.md",
     "RUNBOOK.md",
     "RUNTIME-CAPABILITIES.md",
+    "EXECUTION-SCENARIOS.md",
     "CODEX-ADAPTER.md",
     "CODEX-RUNBOOK.md",
     "CODEX-TEST-HARNESS.md",
@@ -98,6 +99,7 @@ REQUIRED_SECTIONS: dict[str, tuple[str, ...]] = {
         "## Audit-input normalization",
         "## External source handling",
         "## Runnable TODO step contract",
+        "## Consolidation and sizing",
         "## Step annotations",
         "## Plan output style",
         "## Flow",
@@ -106,8 +108,10 @@ REQUIRED_SECTIONS: dict[str, tuple[str, ...]] = {
         "## Supported task sources",
         "## Task normalization and escalation",
         "## Interaction contract",
+        "## Selected steps and Builders",
         "## Implementation rules",
         "## Revision pass",
+        "## Verification and closeout",
         "## Completion semantics",
         "## UAT handoff",
         "## Flow",
@@ -140,7 +144,7 @@ REQUIRED_SECTIONS: dict[str, tuple[str, ...]] = {
 REQUIRED_REFERENCE_SECTIONS: dict[str, dict[str, tuple[str, ...]]] = {
     "cdd-audit": {
         "references/as-built-model.md": ("## Model parts", "## Limits and assumptions", "## Example"),
-        "references/boundary-and-dimensions.md": ("## Contents", "## Boundary and simplicity check", "## Core audit dimensions", "## Optional lenses"),
+        "references/boundary-and-dimensions.md": ("## Contents", "## Boundary and simplicity check", "## Bloat factor", "## Core audit dimensions", "## Optional lenses"),
         "references/shapes.md": ("## Enhancement-proposal audit", "## Step-scoped TODO contract audit", "## Multi-step run audit"),
     },
     "cdd-maintain": {
@@ -516,7 +520,7 @@ def _check_master_chef_transport_ladder(package_root: Path) -> None:
     )
 
 
-MASTER_CHEF_WAVE_SECTION_HEADING = "## 12) Wave-parallel execution (opt-in)"
+MASTER_CHEF_WAVE_SECTION_HEADING = "## 12) Parallel execution (opt-in)"
 MASTER_CHEF_WAVE_PHRASES = (
     "max_parallel",
     "deps:",
@@ -556,8 +560,8 @@ def _check_master_chef_wave_parallel(repo_root: Path, package_root: Path) -> Non
     Asserts:
       - CONTRACT.md carries §12 with the six mitigations (per-slot worktrees,
         serial merge queue with per-merge hard_gate, Master-Chef check-off at
-        merge, wave barrier, bounded pool, budget cap via `max_parallel` +
-        remaining budget), the serial-by-default rule, the one-control-loop
+        merge, wave barrier, adaptive pool, parent step budget and optional
+        `max_parallel`), the serial-by-default rule, the one-control-loop
         rule, and the wave runtime-state fields.
       - CONTRACT.md §3 cross-references the wave state fields.
       - Subagent adapter docs and RUNTIME-CAPABILITIES.md point at
@@ -567,7 +571,7 @@ def _check_master_chef_wave_parallel(repo_root: Path, package_root: Path) -> Non
     """
     contract_text = (package_root / "CONTRACT.md").read_text(encoding="utf-8")
     assert MASTER_CHEF_WAVE_SECTION_HEADING in contract_text, (
-        "CONTRACT.md missing `## 12) Wave-parallel execution (opt-in)`"
+        "CONTRACT.md missing `## 12) Parallel execution (opt-in)`"
     )
     section_3 = _extract_contract_section(contract_text, 3)
     section_12 = _extract_contract_section(contract_text, 12)

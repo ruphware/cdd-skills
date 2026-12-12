@@ -1,5 +1,5 @@
 interface:
   display_name: "[CDD-6] Master Chef"
-  short_description: "Start the autonomous development process through the shared multi-runtime Master Chef package"
+  short_description: "Run approved workstreams with adaptive parallelism, recovery and per-step verification"
 policy:
   allow_implicit_invocation: true

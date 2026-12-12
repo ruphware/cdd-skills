@@ -59,6 +59,7 @@ for rel in \
   CONTRACT.md \
   RUNBOOK.md \
   RUNTIME-CAPABILITIES.md \
+  EXECUTION-SCENARIOS.md \
   CODEX-ADAPTER.md \
   CODEX-RUNBOOK.md \
   CODEX-TEST-HARNESS.md \
@@ -171,8 +172,17 @@ done
 # Step 68: opt-in wave-parallel contract lives in CONTRACT.md §12; adapters and
 # the capabilities matrix point there and carry per-slot mechanics only.
 echo "[MasterChefArtifacts] INFO WaveParallel file={CONTRACT.md §12}"
+for harness in CODEX-TEST-HARNESS.md CLAUDE-TEST-HARNESS.md; do
+  assert_contains "$SHARED_ROOT/$harness" '(EXECUTION-SCENARIOS.md)'
+done
+for section in "Selected workstream" "Evidence reuse" "Step closeout" "Recovery" "Terminal report" "Dispatch" "Scheduling modes" "Integration and recovery"; do
+  assert_contains "$SHARED_ROOT/CONTRACT.md" "### $section"
+done
+for outcome in continue_same_step repair_in_place split_remainder_into_child_steps hard_stop; do
+  assert_contains "$SHARED_ROOT/CONTRACT.md" "$outcome"
+done
 for phrase in \
-  "## 12) Wave-parallel execution (opt-in)" \
+  "## 12) Parallel execution (opt-in)" \
   "max_parallel" \
   "serial merge queue" \
   "ascending step-id order" \

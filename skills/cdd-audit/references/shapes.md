@@ -13,20 +13,21 @@ For `enhancement_proposal`, audit the proposal against the current codebase inst
 
 ## Step-scoped TODO contract audit
 
-When the scope resolves to one or more TODO steps, audit each selected step against its own step contract rather than only the broader TODO topic.
+Check each selected step alongside the surrounding README, specs, code, tests, configs, manifests and entrypoints.
 
-- Before judging implementation quality, inspect each selected step's `Goal`, `Constraints`, `Tasks`, `Implementation notes`, `Automated checks`, and `UAT`. A step lacking one of these preferred sections has a contract weakness or missing proof surface; never skip it silently.
-- Judge whether the implementation delta inspected in Stage 3 actually satisfies the step contract, not only the final filesystem state or the surrounding TODO theme.
-- Unchecked TODO tasks, missing completion evidence, weak automated-check or UAT proof, or implementation that misses the step goal are first-class findings.
-- Decide for each selected step whether its checked tasks appear fully done, whether the observed implementation satisfies its goal, and whether automated checks plus UAT evidence support the claimed completion; these are the step-completion judgments in the final summary.
-- Keep this audit additive to the broader README, spec, code, test, config, manifest, and entrypoint review; never narrow the audit into TODO-only review.
+- Require `Tasks`. Inspect `Goal`, `Constraints`, `Implementation notes`, `Automated checks` and `UAT`. Flag omissions only for concrete decision or proof gaps.
+- Compare `points:` with similar completed work and observed effort. Include reasoning, implementation volume, verification, waits and likely recovery. Count shared work once. Cite systematic misses. Leave historical estimates intact. High values alone prove nothing.
+- For unbuilt work assess readiness, ownership and intended proof. Skip completion judgments. Open tasks and missing execution evidence are expected.
+- For implemented work compare the Stage 3 delta against tasks and goal. Report task completion, goal fit and support from checks and UAT per step. Flag unchecked work, unmet goals or missing proof when they contradict a completion claim. Separate pending human acceptance from missing agent evidence.
 
 ## Multi-step run audit
 
-For `master_chef_multi_step`, audit both the per-step contract above and the run-level execution evidence, and judge run-level execution quality and proof:
+For `master_chef_multi_step` check the per-step contracts above and assess:
 
-- step sizing: declared `points:` against the delivered shape
-- dependency order
-- completion evidence and continuation quality
-- proof quality: whether automated checks plus UAT actually prove completion
-- whether the run stopped at the right boundary for the evidence available
+- whether related serial steps repeat setup, QA and checks without a separate gate or recovery benefit, and whether parallel splits buy independent progress
+- approved scope, actual dispatch order against qualified dependencies, write overlap, capacity and waits caused by unnecessary barriers
+- one closeout per integrated step, with commit, recovery and continuation evidence. Under Master Chef verify push and one budget charge regardless of Builder count
+- whether reused passes still cover relevant inputs, required integration checks ran, and human-only UAT stayed pending until accepted
+- whether the run stopped at the correct boundary, including failed prerequisites and mandatory acceptance gates
+
+For readiness, inspect the proposed order and proof plan only. Missing run data limits cost conclusions. Never infer elapsed time by summing concurrent work.

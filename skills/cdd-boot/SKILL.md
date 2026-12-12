@@ -24,7 +24,7 @@ One-time context boot: read the root entrypoints in slices, route to the continu
 | one `docs/journal/JOURNAL-<area>.md` via `docs/JOURNAL.md`, `docs/journal/JOURNAL.md` for cross-cutting notes, or `docs/journal/SUMMARY.md` for older context | history, prior attempts, decisions, or regressions are requested, or the chosen lane needs recent implementation context |
 | code entrypoints, configs, tests | the intent names a task, bug, or subsystem |
 
-- One lane: never scan lane files to discover work. Two plausible lanes or bodies: ask one clarifying question. Open a second only when evidence forces it.
+- Inspect one lane at a time. Never scan lanes for work. Clarify competing matches. Explicitly selected files are unambiguous. Open another only when evidence requires it.
 - Fallbacks, first existing wins. Project context: `README*.md`, `docs/specs/prd.md`, `TODO.md`, then a concise root or `docs/` markdown named `index`, `overview`, `spec`, `blueprint`, or `design`. Development context: top of `TODO.md`, `CHANGELOG*.md`, `docs/CHANGELOG*.md`, `docs/notes*.md`. Several candidates for one slot: prefer canonical CDD files, then root runbook docs, then the shortest current-state doc.
 
 ### External sources
@@ -37,14 +37,15 @@ One-time context boot: read the root entrypoints in slices, route to the continu
 
 | Intent | Continuation |
 |---|---|
-| a runnable TODO step, named by the user or narrowly resolved from `TODO.md` plus one lane | `$cdd-implement <step>`, precedence over every other route |
+| interactive execution of one runnable TODO step or a selected list, range, file or linked group | `$cdd-implement <selection>`, preserving requested Builder settings |
 | a question about the codebase, behavior, requirements, or project state (`inquiry`) | answer in the boot report; no continuation required |
 | a new change request or feature idea | `$cdd-plan <intent>` |
 | review or verification of implemented work or a proposed enhancement | `$cdd-audit <intent>` |
 | doc drift, repo upkeep, or index refresh | `$cdd-maintain <intent>` |
-| multi-step autonomous execution over prepared TODO steps | `$cdd-master-chef` |
+| unattended execution, managed recovery or collaboration within one prepared step | `$cdd-master-chef` |
 | a bounded operational, runbook, release, or other concrete repo task | vanilla AGENTS-driven mode on `<intent>` |
 
+- Pass the requested IDs, paths or group through unchanged. Let the execution skill resolve dependencies. Step count alone never requests autonomy.
 - No intent: infer the continuation from the default set under the same lane discipline.
 - Recommend a `cdd-*` skill only when its contract adds real control, decomposition, audit shape, upkeep flow, or autonomous execution; otherwise vanilla. `$cdd-implement` direct mode is optional for one bounded non-TODO task, never mandatory.
 - Carry the intent into the recommended option text so the user can continue directly.

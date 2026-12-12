@@ -1,79 +1,92 @@
 ---
 name: cdd-implement
-description: "Implement exactly one bounded task under the repo's AGENTS.md rules, revise the delta for overlap and residue, run its checks, close out in TODO-backed or direct mode, and hand off a UAT checklist tagged by who can cover each item (interactive)."
+description: "Implement one bounded task or selected TODO steps interactively. Use inline execution or a selected Builder, review changes, verify each step and commit between steps."
 ---
 
 # CDD Implement (interactive)
 
-Implement exactly one bounded task in the target repo per invocation: a TODO step when one exists, otherwise one explicit non-TODO task. Runtime loops such as `/goal` or `/workflows` may re-invoke the skill once per step; the skill itself never batches.
+**Standalone:** the main session coordinates. Assign each step to one implementer, inline or one Builder. Only separate steps may run concurrently.
 
-Never invent product, architecture, sequencing, or validation decisions while implementing. A task that is not decision-complete after minimal normalization goes to `cdd-plan` first.
+**Delegated:** work only on the assigned step or Master Chef task subset. Implement, revise, verify and return the diff, evidence and blockers. Never start a nested run, commit or push. Leave QA, UAT, TODOs and journals to the coordinator. Only a serial Master Chef Builder explicitly assigned checklist writeback after QA and required UAT may update that checklist.
 
 ## Supported task sources
-- One TODO step in `TODO.md` or `TODO-*.md`; the preferred path.
-- One approved audit finding package small and bounded enough to skip a planning pass.
-- One pasted task item, issue text, or ticket text already present in the prompt or repo.
-- Never fetch live tracker content or integrate with external task managers here.
+
+- One TODO step by default, or an explicit list, range in file order, unfinished steps in named files or group linked from `TODO.md`.
+- One bounded approved audit package or one task, issue or ticket supplied in the prompt or repo. Never fetch live tracker content.
 
 ## Task normalization and escalation
-- A TODO step is underspecified only when it lacks `Tasks`; other sections such as `Automated checks` and `UAT` are optional. Patch only the selected step, and only as far as a minimal clarification makes its tasks runnable.
-- For a non-TODO task, extract a compact implementation frame: target boundary, expected behavior or contract, key constraints, validation evidence.
-- Normalize only small local gaps in place: tighten wording, make validation concrete, or write a runnable TODO step when the user picks the TODO-backed path.
-- Escalate to `cdd-plan` when minimal normalization still leaves multiple hard gates, migration or rollback boundaries, distinct subsystems, or unresolved product, architecture, sequencing, or validation decisions.
-- For `add to TODO and implement`, write the normalized task into the active TODO surface as one runnable step in the repo's step template, with its `points:` line, adding only what makes it decision-complete, before any code edit; the run then closes out in TODO-backed mode. Default to `TODO.md` unless several TODO files are plausible targets or none exists.
+
+- Require `Tasks` on a TODO step. Other sections, including `Automated checks` and `UAT`, are optional. For direct work identify the boundary, expected behavior, constraints and validation evidence.
+- With approval, fix only small local gaps such as unclear wording or an imprecise check. Route unresolved product, architecture, sequence or validation decisions, unscheduled mandatory gates and incompatible rollback needs to `cdd-plan`. Crossing subsystems alone is fine.
+- For `add to TODO and implement`, first write one runnable step using the repo template and `points:`. Default to `TODO.md`. Clarify if several files fit or none exists. Then follow TODO completion rules.
 
 ## Interaction contract
-- End every decision message with repo-local `NEXT` when defined, otherwise `**Options**`: question, any reply hint, then choices. All other content comes before this block; nothing follows the final choice.
-- Start every option label with a lettered selector, including in native UIs (`A.`, `B.`, …); nested selectors retain the parent letter (`A1.`, `A2.`, `B1.`). Examples do not set the option count. When practical, say the user can reply with just the selector.
-- The selected option itself is the approval; never append a separate free-form approval question.
-- Source-appropriate option sets:
-  - bounded non-TODO task: `A. implement directly`, `B. add to TODO and implement`, `C. run cdd-plan first`, `D. keep it read-only and revise first`
-  - underspecified TODO step: `A. apply the minimal TODO patch and implement`, `B. apply the minimal TODO patch only`, `C. run cdd-plan first`, `D. keep the task read-only and revise first`
-  - UAT handoff after closeout: `run the self-coverable UATs now`, `hand every UAT to the user`, lettered after any commit suggestion the repo's `NEXT` format places first
+
+Proceed on an unambiguous runnable TODO selection. For direct or underspecified tasks, offer the applicable choices below before editing unless the user already chose a path. Delegated workers return unresolved decisions to the coordinator.
+
+End decisions with repo-local `NEXT` or `**Options**`, the question, optional selector-only reply hint and choices, in that order. Use `A.`, `B.`, nested `A1.`, `A2.` even in native UIs. Selection is approval. Nothing follows the last choice.
+
+| Source | A. | B. | C. | D. |
+|---|---|---|---|---|
+| Bounded non-TODO task | Implement directly | Add to TODO and implement | Run `cdd-plan` first | Revise read-only |
+| Underspecified TODO step | Patch only this step and implement | Apply minimal patch only | Run `cdd-plan` first | Revise read-only |
+
+## Selected steps and Builders
+
+1. **Freeze scope before edits.** Follow only explicit group links. Deduplicate by repo-relative TODO path and normalized ID, e.g. `TODO-api.md#API7`. Numeric `8`, `08` and `008` are equivalent within one file. Clarify missing or ambiguous targets. Reconcile interrupted closeouts first. Skip completed tasks, retaining pending UAT. Keep the original multi-step commit rule even with one step left.
+2. **Check readiness.** Resolve bare `deps:` locally and qualified IDs across files. Honor explicit sequencing and actual dependencies. File order alone sets no dependency. Verify external and archived prerequisites without adding them to scope. Missing, ambiguous, cyclic or unfinished prerequisites block affected work and its dependents.
+3. **Choose the implementer.** Default to inline for serial work. Honor a run-local `builder <model> [thinking]` override via supported delegation. Inherit unspecified settings, report effective settings before starting and keep them out of repo files. If unavailable, explain why and let the user choose a supported model or inline work before substituting. Reuse a suitable Builder across sequential steps.
+4. **Dispatch ready steps.** Parallelize only when authorized and beneficial, one Builder and isolated working copy per step from integrated HEAD. Check `touches:` against active and queued work, actual and prospective paths, expanded globs including braces, shared boundaries and transitive dependencies. Serialize on overlap, uncertain or missing ownership, unavailable isolation or resource contention. Respect permissions, runtime limits and user ceilings.
 
 ## Implementation rules
-- Before any code edit, read the target repo's `AGENTS.md` and internalize its implementation rules as binding for the run: role and scope, core rules, KISS guardrails, code-structuring rules, logging conventions, Definition of Done, and per-turn output format.
-- Restate under `CONSTRAINTS` only the rules that shape this task, such as a file LOC target, the log line template, or the ban on stripping debug lines; never echo the whole document.
-- Where `AGENTS.md` is missing or silent, follow the repo's observable conventions (tooling, formatters, test framework, naming, layout), then CDD defaults: KISS, single responsibility per file, composition over inheritance, one-line docstring plus minimal example per public interface. Never remove tests or logs unless the task says so.
-- Keep the diff minimal: touch only files the task names or clearly requires. Add no caps, guards, retries, or abstraction layers the task does not call for; a new limit needs a proven risk named in the task.
-- Anything noticed outside the task boundary goes under `OPINION` in the final report, never into the diff.
+
+Read `AGENTS.md` first. Follow its scope, architecture, file structure, logging, testing, Definition of Done and report format. Under `CONSTRAINTS` restate only rules shaping this task. Where absent or silent, follow repo conventions, then CDD defaults. Keep changes minimal, one responsibility per file, favor composition and document public interfaces with one line and a minimal example.
+
+Preserve unrelated changes and staging. Remove tests or logs only on request. Add limits, retries, guards or abstractions only for a demonstrated task need. Report unrelated issues under `OPINION`.
 
 ## Revision pass
-- Once the main implementation is done and before the final check run, review the working-tree diff plus the code it touches as a reviewer would, for four things:
-  - `overlap`: new code duplicating a helper, utility, type, or path the repo already has. Use the existing one; extend it only when the task needs a small generalization.
-  - `net complexity`: abstractions, parameters, branches, or files beyond what the task needed. Remove forward-only indirection, flatten single-use layers, fold special cases into one path.
-  - `duplicated paths`: two paths now doing one job, old and new or two new variants. Keep the one general path that covers the task's cases; retire the other.
-  - `residue`: unrequested debug output, dead branches, unused imports or parameters, stale comments or docstrings, orphaned tests, configs, fixtures, or temp files.
-- Revise towards smaller, more general code: fewer lines and fewer special cases for the same behavior. Generalize only across cases the task actually has.
-- Stay inside the task boundary: the delta and the code it directly touches. Pre-existing overlap or residue elsewhere goes under `OPINION`.
-- One pass, then stop. Stop earlier when a further cut would change behavior the task did not ask for or needs a decision the task did not make; record what was left and why.
-- Report under `EXECUTION` what was merged, flattened, or deleted with approximate LOC removed, or `revision pass: no change` plus one sentence of evidence.
+
+Before final checks review the diff and directly affected code once:
+
+- `overlap` — reuse existing helpers, utilities, types or paths. Extend only as needed.
+- `net complexity` — flatten pass-through layers, remove excess parameters, branches and files.
+- `duplicated paths` — keep one path covering the actual cases. Preserve distinct behavior and proof.
+- `residue` — check for stray debug output, dead code, unused imports, stale docs, orphaned tests, configs, fixtures and temp files.
+
+Stop before changing unrelated behavior or making an unresolved decision. Explain any remaining issue. Under `EXECUTION` cite the simpler equivalent and approximate net lines removed where measurable, counting overlaps once and subtracting replacements. Otherwise give `revision pass: no change` with one reason.
+
+## Verification and closeout
+
+1. **Verify the assignment.** Cover declared checks and directly affected tests. Use repo-native checks if unspecified. Cite passing evidence by command, scope and relevant inputs (source, dependencies, configuration, fixtures, environment). Reuse it across steps or commits only while equivalent. Batch fixes and rerun affected, failed or uncertain checks. Reserve broad checks for integration or final verification. Always honor mandatory gates at the specified time. Delegated workers return here.
+2. **Integrate and run QA.** The coordinator takes one result at a time in dependency order. Compare actual writes, including new files, with ownership and current HEAD. Isolate conflicts or unexpected writes for serial repair. Rerun checks affected by integration. Review scope, results and failure paths against the repo Definition of Done. Reject incomplete evidence, repair in scope and recheck. If blocked, leave the step open and report the failing command, relevant output and decision needed.
+3. **Cover UAT.** In multi-step runs perform authorized `self` checks and the mechanical part of `partial` before each commit. Carry human judgments to the final report unless acceptance gates the step. Stop before completion at any required gate.
+4. **Close once.** Apply completion rules and recheck gates affected by writeback. For a multi-step selection, commit only that step and its writeback. Exclude unrelated staged work. Verify the commit and record its ID before releasing dependents. For one step suggest a commit per repo rules. Push only on explicit request.
+5. **Recover safely.** On interruption inspect HEAD, staging and the remaining diff before retrying. Resume only missing actions. A checked box alone cannot prove a required commit. On gate or commit failure undo only this step's uncommitted completion marks, preserve the implementation and hold dependents. Repair or report before continuing that chain.
 
 ## Completion semantics
-- TODO-backed mode, on success: mark the selected step's `Tasks` done and nothing else. Flip `[ ]` to `[x]`; rewrite plain bullets into checked checkboxes, preserving text and order. Add no `Status:` field or other completion marker. Never touch other steps.
-- Never mark a step done after failed implementation or checks.
-- Direct mode: no TODO writeback and no fabricated TODO artifact or completion record; the final report is the closeout.
-- Journal, only for non-trivial changes per `AGENTS.md`: `docs/JOURNAL.md` in single-journal mode; in split-journal mode the `docs/journal/JOURNAL-<area>.md` matching the step's `TODO-<area>.md`, with `docs/journal/JOURNAL.md` reserved for repo-wide or cross-cutting notes. Write each entry in exactly one file.
+
+- On success mark only the active step's `Tasks` done. Change `[ ]` to `[x]` or convert plain task bullets, preserving text, order and nested ownership. Add no status marker. Direct mode closes by report without TODO edits.
+- Journal non-trivial work once when directed by `AGENTS.md`. Use `docs/JOURNAL.md` or the owning `docs/journal/JOURNAL-<area>.md` in split mode, reserving `docs/journal/JOURNAL.md` for shared work.
 
 ## UAT handoff
-- After closeout, list every UAT item as a checklist in original wording and order: the step's `UAT` section when it has one, otherwise the validation its tasks imply; in direct mode, the frame's validation evidence. Add an item only for behavior the implementation introduced that the list misses, and say so.
-- Tag each item: `self` when repo-local tools can produce the evidence (run a command or test, read a file or output, diff a rendered artifact, exercise a CLI or API locally); `user` when it needs human judgment or access the agent lacks (visual or UX acceptance, product fit, external systems, credentials, real devices, production data); `partial` when the agent can do the mechanical half and the user must judge the rest, naming the split.
-- For each `self` item name the exact command, check, or read, so one reply approves the batch. Cite evidence the checks already produced where it covers an item; run the rest only after the user selects that option.
-- Agent-covered items are evidence, not acceptance: the user still confirms acceptance tests per the Definition of Done. Report each covered item with what ran and what was observed; never mark a `user` item done.
+
+Report every UAT item as a checklist in original order and wording. Infer absent checks from the tasks or direct request. Label additions and limit them to uncovered behavior introduced by the change.
+
+- `self` — tools can prove it. Name the exact command or inspection and report the observed result for each covered item, including reused evidence.
+- `user` — requires human judgment or access the agent lacks. Leave pending.
+- `partial` — name each party's part. Agent evidence never signs off for the user.
+
+For one task offer outstanding self checks as a single batch with exact commands, or hand all UAT to the user. Letter these options after any required commit suggestion. Run outstanding checks on selection. For multiple steps consolidate pending items and blockers at the end.
 
 ## Flow
-1) Read `AGENTS.md` first and internalize its implementation guidance; then `README.md`, active `TODO*.md` files, and whatever the task source needs.
-2) Find the task: the named TODO step (`8`, `08`, and `008` are the same step) or the one pasted item. One match: proceed without reconfirmation. Several matches or several items: ask the user to pick one.
-3) Normalize small gaps or escalate to `cdd-plan`; present the source-appropriate options before any edit.
-4) Implement all of the step's tasks with minimal diffs.
-5) Revise the delta for overlap, net complexity, duplicated paths, and residue.
-6) Run the step's automated checks or the repo-native checks and meet the DoD. Any edit after a green run re-runs the checks. Fix failures inside the task boundary and re-run; when a failure needs a decision the task did not make, stop, mark nothing, and report the failing output and the decision needed.
-7) Close out: mark the step's tasks done in TODO-backed mode, report only in direct mode, journal when non-trivial.
-8) List the UATs tagged `self`, `user`, or `partial`, with the evidence you would produce for each `self` item.
-9) Report in the `AGENTS.md` output format: source task, files changed, checks run, and revision outcome under `EXECUTION`; which `TODO*.md` step was updated, or that direct mode had no writeback; the UAT checklist and its options under `NEXT`.
+
+1. Read repo instructions, `README.md`, selected TODOs and necessary context. Resolve scope and normalize gaps before editing.
+2. Implement, revise and verify each assignment. After each closeout recheck remaining prerequisites and ownership.
+3. Use the repo report format. Under `EXECUTION` include the source task, files, revision outcome, checks, TODO path and ID or direct-mode no writeback, and any commit IDs. Include the UAT checklist and end with applicable `NEXT` options. On interruption distinguish completed, in-flight and blocked work.
 
 ## Resolution examples
-- `$cdd-implement` with one pasted, already bounded ticket: offer `implement directly`, `add to TODO and implement`, `run cdd-plan first`, or `revise first`.
-- `$cdd-implement` with an approved audit finding package spanning several boundaries: offer `cdd-plan` instead.
-- Revision pass finds the new parser duplicates an existing `parse_step_id` helper: delete the copy, call the helper, report the LOC removed, note the helper's own quirks under `OPINION`.
-- A step whose UAT says "run the validator" and "confirm the rendered diagram reads well": tag the first `self` with the exact command, the second `user`, and offer to run the first.
+
+- `$cdd-implement TODO-api.md 8-10 builder <model> high` selects three steps if those are the headings in that range. Each gets separate QA and a commit.
+- `$cdd-implement TODO.md "Search rollout"` follows only the group's linked steps. Two independent steps may run concurrently while a dependent waits.
+- One pasted ticket can run directly, become a TODO or go to planning. An audit package needing an architecture decision goes to `cdd-plan`.
+- Reuse `parse_step_id` during revision. Report the duplicate removed. Tag validator output `self` and diagram readability `user`.

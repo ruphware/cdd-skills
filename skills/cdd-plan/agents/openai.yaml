@@ -1,5 +1,5 @@
 interface:
   display_name: "[CDD-2] Plan"
-  short_description: "Interactive planning for change requests or audit findings → ask 1 key clarification, review remediation options, then propose/apply contract or TODO edits"
+  short_description: "Plan coherent deliverables, estimate total effort and declare dependencies and ownership"
 policy:
   allow_implicit_invocation: false

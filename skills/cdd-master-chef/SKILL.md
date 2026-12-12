@@ -1,17 +1,13 @@
 ---
 name: cdd-master-chef
-description: Start the cdd-master-chef autonomous workflow package. Use for non-trivial development where Master Chef ownership is wanted; current concrete adapters in this package are Codex and Claude Code, provided as subagent-backed adapter docs.
+description: "Run approved TODO work autonomously in Codex or Claude Code. Coordinate Builders, isolate changes and verify, commit, push and report each completed step."
 user-invocable: true
 homepage: https://github.com/ruphware/cdd-skills
 ---
 
 # [CDD-6] Master Chef
 
-Adapter note:
-
-- This skill is the entrypoint; `CONTRACT.md`, `RUNBOOK.md`, and `RUNTIME-CAPABILITIES.md` are canonical, and when SKILL.md and CONTRACT.md disagree, CONTRACT.md wins.
-- Current concrete adapters are Codex and Claude Code, shipped here as subagent-backed adapter docs.
-- Adapters ask for the run step budget and whether to spawn Builder now, then own that Builder handoff instead of pushing the Builder-start decision back to the human.
+Codex and Claude Code use the shared contract. When SKILL.md and CONTRACT.md disagree, CONTRACT.md wins. Master Chef owns the approved Builder handoff.
 
 ## Read first
 
@@ -22,29 +18,25 @@ Adapter note:
 
 ## Routing
 
-Master Chef chooses the internal `cdd-*` routing for the core `[CDD-0]` through `[CDD-5]` skills.
+Master Chef routes the core `[CDD-0]` through `[CDD-5]` skills internally.
 
-- `[CDD-1] Init Project` (`cdd-init-project`): for a new or not-yet-CDD project, propose and normally start here in the main session before any autonomous TODO execution.
-- `[CDD-3] Implement` (`cdd-implement`): Builder default for the next runnable TODO step; direct non-TODO use is explicit opt-in only.
-- Oversized step: when the next runnable top-level step looks too large for one Builder run, its declared `points:` value is the primary signal: 8 is the one-run ceiling, 13 or 21 enters the review-first split before the first delegation, `>21` is planned, never delegated. Prefer delegating unchanged, then minimal in-place repair, then a split only when its cost is justified; the split-cost rules live in `CONTRACT.md §5`.
-- `[CDD-2] Plan` (`cdd-plan`): Master Chef direct path in the main session, never delegated to Builder; approved audit or external-review findings go through it before any delegated implementation.
-- `[CDD-4] Audit` (`cdd-audit`): installed direct helper for explicit implementation or codebase audits.
-- `[CDD-0] Boot` (`cdd-boot`): installed, but outside the normal Master Chef routing flow.
-- `[CDD-5] Maintain` (`cdd-maintain`): installed direct helper for doc drift, codebase cleanup, `docs/INDEX.md` refresh, refactor architecture audit, archive upkeep, or local runtime cleanup review when one of those is the actual next action.
-- During an active run, the installed `cdd-*` skills are internal Master Chef workflows, not standalone user commands.
+- `cdd-boot` stays outside the normal run. Propose `cdd-init-project` first for new or unadopted repos.
+- Run `cdd-plan`, `cdd-audit` and `cdd-maintain` directly for planning, explicit audits and upkeep. Plan approved audit or review findings before delegation.
+- Delegate `cdd-implement` for the next runnable step or approved task subset. Direct non-TODO work needs explicit opt-in. Use `points:` to compare effort and `CONTRACT.md §5` to decide splits.
 
 ## Kickoff approval
 
 Before implementation starts, present one selector-driven kickoff approval covering:
 
 - proposed next action
+- run branch and push destination for each approved step
 - current session model and current session thinking
 - effective Builder settings; any `Builder override` stays local, and shared docs and commits stay free of operator overrides
 - effective Builder transport rung, plus the kickoff-declared permission profile on exec rungs
 - the fresh-start worktree-branch suggestion when the source checkout sits on a long-lived branch
-- run step budget: the default/max recommendation when the remaining top-level step count is finite, and the approved budget
+- selected steps across named files or a linked group, default/max unfinished count and approved run step budget
 - whether to spawn Builder now
-- wave-parallel opt-in and `max_parallel` when the active TODO file carries `touches:` step annotations
+- opt-in modes under `CONTRACT.md §12` (waves, independent workstreams, concurrent tasks within one step) and optional `max_parallel` ceiling
 - runtime initialization under `.cdd-runtime/master-chef/` and run lease creation
 - managed worktree creation at `.cdd-runtime/worktrees/<run-id>/` and relaunch expectations
 - active-worktree environment bootstrap before Builder or `hard_gate` validation runs
@@ -57,7 +49,7 @@ The selected option is the kickoff approval:
 
 ## Report events
 
-The current Master Chef session is the single control plane and reporting surface: no watchdog cron or separate supervising agent, and no extra route config in shared skill docs or runtime state. Healthy Builder checks may stay quiet, but they do not cancel in-session lifecycle reporting.
+Report in the controlling session. No separate supervisor, watchdog cron or extra routing config. Healthy checks may stay quiet. Always report lifecycle events.
 
 - `START`
 - `BUILDER_SPAWNED`
@@ -70,7 +62,7 @@ The current Master Chef session is the single control plane and reporting surfac
 - `DEADLOCK_STOPPED`
 - `RUN_COMPLETE`
 
-`CONTRACT.md §9` holds the full event list (including the Builder-stop events), the `BLOCKER_CLEARED` record, the final mission report, and the closeout bundles for `RUN_COMPLETE`, budget-stop `RUN_STOPPED`, and hard-stop `STEP_BLOCKED` or `DEADLOCK_STOPPED`.
+See `CONTRACT.md §9` for Builder-stop events, recovery decisions and terminal report requirements.
 
 ## Section map
 
@@ -88,4 +80,4 @@ The current Master Chef session is the single control plane and reporting surfac
 | Reporting, mission report, closeout, and blocker recovery | §9 Reporting and recovery |
 | Context compaction | §10 Context compaction |
 | Runtime adapter obligations | §11 Runtime adapter obligations |
-| Wave-parallel execution | §12 Wave-parallel execution (opt-in) |
+| Parallel scheduling and integration | §12 Parallel execution (opt-in) |

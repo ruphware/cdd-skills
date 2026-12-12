@@ -16,6 +16,7 @@ jobs:
           bash -n scripts/install.sh
           bash -n scripts/test_installers.sh
           bash -n scripts/test_codex_skill_smoke.sh
+          bash -n scripts/test_plan_artifacts.sh
           bash -n scripts/test_master_chef_artifacts.sh
           bash -n scripts/test_master_chef_worktree.sh
 
@@ -29,6 +30,9 @@ jobs:
 
       - name: Installer smoke tests
         run: bash scripts/test_installers.sh
+
+      - name: Planner artifact checks
+        run: bash scripts/test_plan_artifacts.sh
 
       - name: Master Chef artifact checks
         run: bash scripts/test_master_chef_artifacts.sh

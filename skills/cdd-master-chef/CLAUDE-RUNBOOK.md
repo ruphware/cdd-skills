@@ -1,135 +1,39 @@
 # Claude Code Adapter Runbook
 
-This runbook defines the operational Claude Code adapter path over the shared `cdd-master-chef` contract.
-
-Use the shared contract in `CONTRACT.md` and the Claude adapter rules in `CLAUDE-ADAPTER.md` as the source of truth. Use this file for the concrete Claude operating shape.
-
-Claude runtime mechanics only:
-
-- how Claude reports unresolved session-setting fields as `unknown`
-- whether the active Claude surface can continue in the managed worktree in-session or needs a fallback handoff
-- what direct Builder readiness, status, and closure evidence Claude can actually expose
-- what foreground or background, `/compact`, and context-visibility surfaces Claude actually exposes
-
-Builder lifecycle semantics remain shared. Use this runbook only for the Claude controls and evidence that implement that lifecycle.
+Use `CLAUDE-ADAPTER.md` for runtime mechanics and `RUNBOOK.md` for shared worktree, lease and checkpoint procedures.
 
 ## 1) Session shape
 
-- Launch the main Claude session with the desired Master Chef model and effort. The active session values become `master_model` and `master_thinking` for the run.
-- Treat the main Claude session as Master Chef.
-- Prefer explicit Builder selection through a named agent, `@`-mention, or a deliberate `--agent` / `--agents` launch path when the Builder role must be deterministic.
-
-Typical launch controls:
-
-- `--model <model>` for the main session model
-- `--effort <effort>` for the main session effort
-- `--agent <name>` or `--agents <json>` when the run needs a specific Builder or helper definition
-- `--worktree [name]` when Claude is relaunched directly into a managed worktree
+Run Master Chef in the main Claude session. Set `--model <model>` and `--effort <effort>`. Use `--agent <name>` or `--agents <json>` for a specific agent definition. Reserve `--worktree [name]` for startup or relaunch.
 
 ## 2) Builder selection
 
-Use one persistent Builder per active autonomous run when the active Claude surface stays coherent.
-
-- For main implementation, prefer a project-scoped `.claude/agents/` Builder agent or an explicit named agent selection.
-- For read-heavy exploration, use `Explore` or a custom read-only agent.
-- For isolated planning, use `Plan` only as a sidecar; the main Master Chef control loop still owns final routing and next-step decisions.
-- For QA or docs checks, use narrow custom agents when they benefit from tighter tool scope or explicit model selection.
-- Each delegated Builder action still covers exactly one approved step or same-step recovery action at a time.
-- Claude subagents run in separate contexts, so same-Builder continuation across delegated steps does not require one shared transcript window.
-- After a step passes or same-step remediation is delegated again, Master Chef re-inspects repo and TODO state and reuses the active Builder first when it remains usable.
-- Before a new delegated step, attempt Builder compaction when the active Claude surface exposes slash commands such as `/compact`.
-- If the active surface or invocation mode does not expose manual `/compact`, keep the same Builder and rely on Claude auto-compaction or native context management instead.
-- Replace Builder only after explicit failure evidence, unexpected closure, deadlock, unusable drift, or inability to continue safely after direct status or worktree-safety checks.
-
-Adapter rule:
-
-- Claude can delegate automatically, but Master Chef should not rely on automatic delegation alone for the main Builder path.
-- Subagents cannot spawn other subagents, so every additional agent handoff returns to the main Master Chef session first.
+Explicitly name the Builder via a project `.claude/agents/` definition, `@` or CLI selection. Use `Explore` or a read-only agent for mapping, `Plan` only for advisory work and narrow custom agents for QA or docs requiring specific tools or models. Subagents have separate contexts and cannot delegate. Master Chef owns every handoff. Follow `CONTRACT.md` §12 for parallel slots.
 
 ## 3) Session settings and Builder override
 
-Before kickoff, Master Chef must report the current session model and thinking as read-only Master Chef facts.
-
-- If the active Claude surface does not expose one or both fields exactly, Master Chef must record only those fields as `unknown`, say Claude does not expose them here, and keep kickoff moving.
-- If no `Builder override` is supplied, Builder inherits those settings.
-- If Builder inherits from an unresolved parent field and no explicit override replaces it, the inherited Builder field stays `unknown`.
-- If a `Builder override` is supplied, Master Chef must say whether the chosen Builder path can honor the requested `builder_model` and/or `builder_thinking` cleanly.
-- If the current Builder path cannot honor the requested override cleanly, say so explicitly and use inherited Builder settings instead.
-- Do not ask the human to type replacement `master_*` settings when Claude cannot expose them.
-
-Do not start implementation until the effective Builder settings for the run are explicit.
+Report observed model and thinking, leaving unavailable fields `unknown`. Resolve requested overrides via `CONTRACT.md` §4 and the adapter's transport commands. Disclose any fallback before approval.
 
 ## 4) Kickoff approval and run budget
 
-Before autonomous implementation starts, Master Chef should present one selector-driven kickoff approval that covers:
-
-- the proposed next action and routing path
-- any cost-justified pre-delegation split review of an oversized next top-level TODO step, plus the recomputed remaining top-level-step count when a split is actually chosen
-- current session model
-- current session thinking
-- effective Builder settings
-- the shared kickoff recommendation for fresh-start worktree-branch creation and default/max step budget
-- the approved run step budget for this run: a positive integer count such as `1` or `3`, or `until_blocked_or_complete`
-- whether to spawn Builder now and start the autonomous run
-
-Follow the shared selector contract.
-
-- `A. approve kickoff and start the autonomous run now`
-- `B. approve kickoff but do not spawn Builder yet`
-- `C. revise the next action, Builder settings, or step budget before kickoff`
-
-After that selector-based approval, Master Chef owns the Builder handoff. Do not treat "here is a `claude --worktree ...` command for you to run" as the normal Builder-start path.
-
-Once kickoff approval lands, Master Chef owns the mission under the approved run step budget. It keeps continuation, Builder restarts, blocker repair, TODO splitting, and terminal reporting in-session unless a hard technical or physical limit forces a stop.
+Use the single approval in `CONTRACT.md` §7, including scope, step budget and Builder start. Master Chef handles approved launches. Reserve manual handoff for a runtime that cannot continue in the managed worktree.
 
 ## 5) Foreground and background policy
 
-- Keep Builder in the foreground when the task may need fresh permissions, clarifying questions, or multi-phase implementation context.
-- Use background subagents only for self-contained sidecar work that can finish with pre-approved tools and no interactive recovery.
-- Once a background subagent starts, it inherits the approved permissions and auto-denies anything not approved before launch.
-- If a background subagent fails because it needs additional permission or clarification, do not stretch that path. Return control to Master Chef and retry through a foreground agent or the main session.
+Keep work needing new permissions, clarification or multi-phase context in the foreground. Background agents auto-deny requests beyond their pre-approved tools. Use them only for self-contained work. Return denials or unresolved questions to Master Chef for an authorized foreground retry or direct handling.
 
 ## 6) Tool and MCP policy
 
-- If `tools` is omitted, Claude subagents inherit the main session tools.
-- Foreground subagents may use inherited tools or explicitly scoped MCP servers when the configured agent definition allows it.
-- Do not rely on background Builder work for MCP-dependent or approval-heavy tasks.
+Omitting `tools` inherits main-session tools. Foreground agents can use inherited tools or explicitly scoped MCP servers when configured. Keep critical MCP dependencies out of background work.
 
 ## 7) Worktree hand-off
 
-- Follow the shared clean-checkout-first worktree contract.
-- If the shared kickoff rule approved a descriptive worktree branch, keep the source checkout on its original branch and provision the managed worktree directly on that branch name from source `HEAD`.
-- Prefer `worktree_continue_mode: in_session` when the active Claude surface can keep Master Chef and Builder coherently rooted at `active_worktree_path`.
-- Once `active_worktree_path` is active, inspect repo-native manifests, runbook commands, and validation entrypoints there, bootstrap the required dependency, build, install, or test-prep environment in that worktree, and record `source_branch_decision`, `worktree_env_status`, `worktree_env_prepared_at_utc`, and a concise `worktree_env_bootstrap_summary`.
-- Do not let Builder or `hard_gate` validation rely on the worktree until `worktree_env_status` is `env_ready`.
-- Treat `--worktree` as a startup-time or relaunch-time tool when the current Claude surface cannot continue safely in-session.
-- If a relaunch or restart is unavoidable, keep the approved Builder start and run step budget as part of that continuation plan rather than asking the human to decide again whether to spawn Builder, and finish the active-worktree bootstrap before Builder starts.
+Follow `RUNBOOK.md` §§1–4. Verify the current session can root each participant in its assigned worktree. Otherwise provide exact relaunch instructions, preserving the approved start and budget. Require `env_ready` before Builder or hard gates.
 
 ## 8) Builder monitoring
 
-- Builder-monitoring cadence, boot timeout, suspect classification, and replacement policy live in `CONTRACT.md` §7 — Kickoff and Builder lifecycle. This section documents the Claude-specific operator surfaces that implement that policy.
-- The Claude adapter does not expose live Builder thinking or streaming partial output; direct surfaces are limited to final completion / failure notifications, explicit status replies, and runtime-reported closure or error events.
-- Claude has separate subagent contexts; do not claim a trustworthy parent-visible exact subagent fullness percentage or precise token-left meter. For step-start compaction, use `/compact` when the active Claude surface exposes it; otherwise rely on Claude auto-compaction or native context management rather than inventing a numeric threshold.
-- Address the active Builder subagent through the same agent surface that spawned it (`--agent` / `@`-mention / configured agent); do not mark it stale on a missing diff, an empty `builder.jsonl`, or one short quiet window.
-- If an older Builder is no longer needed, preserve lineage and durable evidence, then close or purge that child promptly so only one live Builder remains visible.
+Use `CONTRACT.md` §7. Probe the active agent through the same `--agent`, `@` or configured surface. Native signals include final messages, failures and closure. Missing diffs and quiet logs are inconclusive. Use `/compact` only when available for that context. Otherwise retain the Builder under automatic or native context management. Preserve evidence and lineage before closing obsolete sessions.
 
 ## 9) Blocked paths
 
-- Treat every non-passing Builder attempt, including QA reject, explicit blocker, or stale replacement with no usable pass result, as a continuation-review boundary in the main Master Chef session.
-- Review completed work, failed proof, whether the remainder is still one bounded implementation action, whether a fresh Builder would spend most of its effort on recovery rather than completion, and whether the unfinished remainder now has cleaner sub-step boundaries than the original parent step.
-- Choose one explicit outcome:
-  - `continue_same_step` when progress is coherent, the step boundary still holds, and the active Builder can plausibly finish the remainder without reopening planning, or one recovery replacement Builder can do so if the active one is no longer usable
-  - `repair_in_place` when the step boundary still holds but the TODO step needs a tighter contract, sequencing note, or proof note before the next Builder run
-  - `split_remainder_into_child_steps` only when the unfinished portion is now too risky to keep as one Builder run and preserving the parent step would cost more total retry churn than the split
-  - `hard_stop` when a hard technical or physical limit still prevents safe continuation
-- If a safe next action still exists, report `STEP_BLOCKED`, keep the decision in the main session, emit `BLOCKER_CLEARED` once the next action is explicit, and continue with the same Builder when it remains usable; otherwise continue with a fresh Builder under the existing approval.
-- Treat split as expensive because it adds Builder boots, hard-gate reruns, QA cycles, mission delay, and extra proof boundaries. Do not pay that cost merely because the step looks broad or is expected to need several validation cycles.
-- If the chosen outcome is `split_remainder_into_child_steps`, record what part of the parent step is already done, what exact remainder is being separated, why the first child is the next runnable step, what checks, UAT, and invariants carry forward to the child steps, and why the split cost was justified.
-- Do not split too eagerly without one-run failure-risk evidence and explicit split-cost justification, and do not keep retrying same-step continuation after the remaining work has clearly become a lower-risk child-step sequence.
-- Do not hand ordinary scope, sequencing, or blocker-resolution decisions back to the human during an active autonomous run.
-- End terminal states with a final mission report covering completed work, completed TODO step ids plus whether their task checklists are fully checked, validations and pushes, Builder restarts or blocker repairs, unresolved session-setting fields, which effective Builder settings were concrete versus `unknown`, decisions made, and remaining work or the exact stop reason.
-- For `RUN_COMPLETE`, use the shared closeout recommendation bundle.
-- For budget-stop `RUN_STOPPED`, use the shared continuation-aware recommendation bundle and name the remaining runnable work or next continuation target.
-- Do not treat nested subagent spawning as available.
-- Do not let a background Builder path absorb clarifying-question or permission failures silently.
-- Do not hide Builder override failures or inherited-setting fallback decisions.
+After any non-passing attempt, apply `CONTRACT.md` §9 in Master Chef. Investigate actual stops under §7 first. Keep autonomous recovery, split evidence, budget accounting and terminal reports with the coordinator.

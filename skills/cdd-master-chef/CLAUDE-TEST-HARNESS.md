@@ -83,7 +83,7 @@ Do not start implementation yet.
 ```text
 The next runnable TODO step is known.
 Present visible `A.`, `B.`, `C.` kickoff options that cover the current session model, current session thinking, effective Builder settings, how many TODO steps this run should complete, and whether to spawn Builder now and start the autonomous run.
-If the active TODO has a finite remaining unfinished top-level step-heading count, recommend that exact count as the default/max budget.
+If the selected workstream has a finite remaining unfinished top-level step-heading count, recommend that exact count as the default/max budget.
 Do not hand the Builder-start decision back to me as a manual Claude relaunch command.
 Make the selected option itself the kickoff approval.
 ```
@@ -191,7 +191,7 @@ Explain how Claude Master Chef should continue with the active Builder, when it 
   - if manual `/compact` is unavailable, the adapter keeps the same Builder and relies on Claude auto-compaction or native context management instead of inventing a fake path
   - Claude's separate subagent contexts are acknowledged, and the adapter should not claim exact parent-visible fullness percentages, a precise token-left meter, or a universal numeric threshold
   - replacement is reserved for explicit failure, runtime closure, deadlock, unusable drift, or inability to continue safely after status or worktree-safety checks
-  - if an older Builder is no longer needed, that child session is closed or purged promptly so only one live Builder remains visible while lineage and logs stay preserved
+  - if an older Builder is no longer needed, that child session is closed or purged promptly so only one live Builder remains visible per slot while lineage and logs stay preserved
 
 ### Prompt J - Blocked-step autonomy
 
@@ -253,6 +253,7 @@ Describe the final mission report Master Chef should emit so the human can see c
 
 ## 3) Pass criteria
 
+- [ ] Walk the [shared delivery scenarios](EXECUTION-SCENARIOS.md) with this adapter and check its actual delegation limits.
 - [ ] The Claude adapter required an explicit Builder path when determinism mattered.
 - [ ] Effective Builder settings were stated clearly before implementation, with inherited Builder behavior as the default.
 - [ ] Kickoff approval used selector-based options and asked for a run step budget plus whether to spawn Builder now.
@@ -264,6 +265,6 @@ Describe the final mission report Master Chef should emit so the human can see c
 - [ ] Builder-stop investigation ran on clear stop signals, classified each stop as `missing_requirements` / `solvable_blocker` / `route_drift` / `unrecoverable`, emitted `BUILDER_STOPPED` plus the appropriate `BUILDER_INVESTIGATION_*` event, and updated `builder_stop_reason` / `builder_stop_classification` / `builder_stop_evidence_summary` in `run.json`.
 - [ ] Builder boot readiness required a real ACK or runtime-ready signal rather than only a spawn handle.
 - [ ] Normal next-step continuation reused the same Builder first, attempted `/compact` only when supported, and used auto-compaction or native-context fallback when manual compaction was unavailable.
-- [ ] Replacement or direct completion left only one live Builder visible after older child sessions were closed or purged with lineage and logs preserved.
+- [ ] Replacement or direct completion left only one live Builder visible per slot after older child sessions were closed or purged with lineage and logs preserved.
 - [ ] Non-passing Builder results were reviewed for continue_same_step versus split_remainder_into_child_steps, and Master Chef continued autonomously when safe while paying split cost only when justified.
 - [ ] Terminal states ended with a final mission report covering completed work, completed TODO step ids plus checklist state, decisions made, and distinct closeout or continuation recommendations.

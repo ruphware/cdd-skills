@@ -23,6 +23,7 @@ Runtime adapters consume that shared contract and define how a specific runtime 
 - `CLAUDE-ADAPTER.md` — Claude Code Builder delegation contract
 - `CLAUDE-RUNBOOK.md` — Claude Code operating path over the shared contract
 - `CLAUDE-TEST-HARNESS.md` — Claude Code adapter verification checklist
+- `EXECUTION-SCENARIOS.md` — shared planning, execution and audit dry runs for both adapters
 
 Current concrete adapters in this package:
 

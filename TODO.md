@@ -127,3 +127,45 @@ touches: skills/cdd-master-chef/SKILL.md, skills/cdd-master-chef/CONTRACT.md
 - A kickoff dry run finds every needed rule either in SKILL.md or one hop away through the section map.
 - `CONTRACT.md` diff is the contents block only.
 - Both checks pass.
+
+## Step 79 — Improve CDD planning, execution and audit efficiency
+
+points: 21
+touches: README.md, skills/cdd-boot/**, skills/cdd-plan/**, skills/cdd-implement/**, skills/cdd-master-chef/**, skills/cdd-audit/**, scripts/validate_skills.py, scripts/test_plan_artifacts.sh, scripts/test_master_chef_artifacts.sh, scripts/test_installers.sh, .github/workflows/ci.yml
+
+### Goal
+
+Plan the largest coherent deliverables, let independent work progress concurrently and avoid repeated checks while retaining per-step QA, acceptance evidence and recovery. Quantify avoidable work in audits.
+
+### Constraints
+
+- Preserve standalone skills, existing TODO files, runtime permissions, repo-required gates and Master Chef's approval and isolation rules. Keep changes in this repo.
+- Use existing repo anchors, completed steps and available run evidence. Add no history store, mandatory bookkeeping, runtime dependency or bundled measurement helper.
+
+### Tasks
+
+- [x] `cdd-plan` — estimate relative total delivery effort on an open Fibonacci scale, consolidate before handoff, declare actual dependencies and disjoint writes across selected files.
+- [x] `cdd-implement` — handle explicit selections, one inline implementer or selected Builder per step, parallel independent steps where feasible, QA, self-verifiable UAT and a scoped commit between steps. Collect remaining human UAT unless it blocks progression.
+- [x] `cdd-master-chef` — coordinate selected workstreams, adaptive waves, independently advancing workstreams and collaboration within a step. Keep approvals, budgets, recovery and serial integration tied to the correct parent step.
+- [x] Align validation across planning, execution and audit. Reuse passing evidence with unchanged inputs, rerun affected checks and reserve broad checks for actual integration requirements.
+- [x] `cdd-audit` — review sizing and redundant validation, report evidence-backed bloat estimates with cited, non-overlapping net savings, confidence and separate verified measurements when available.
+- [x] Align boot routing, metadata, runtime adapters and README. Update structural checks and add behavioral regression scenarios for both runtimes.
+
+### Implementation notes
+
+Keep the size annotation readable without opening step bodies. Include verification, wait time and likely recovery once. Resolve qualified step IDs without expanding approved scope. Keep one integration owner and one closeout per step. Preserve unannotated serial plans. Use Git and existing tools for audit counts, separating production, tests, docs and generated churn.
+
+### Automated checks
+
+- `python3 scripts/validate_skills.py`
+- `bash scripts/test_plan_artifacts.sh`
+- `bash scripts/test_master_chef_artifacts.sh`
+- `bash scripts/test_master_chef_worktree.sh`
+- `bash scripts/test_installers.sh`
+- `git diff --check`
+
+### UAT
+
+- A large coherent change stays together. Disjoint work can progress independently and a blocked dependency cannot pass.
+- Each step has one QA and commit boundary. Unchanged evidence is reusable and failures stay open.
+- Audit distinguishes estimated and verified savings and leaves unsupported factors unscored.

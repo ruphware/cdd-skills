@@ -3,6 +3,7 @@
 ## Contents
 
 - `## Boundary and simplicity check`: the six judgments, a practical example, the `Solution shape` fields, deletion opportunities
+- `## Bloat factor`: scope, recoverable size, confidence and verification
 - `## Core audit dimensions`: the six questions every audit answers
 - `## Optional lenses`: specialist lenses activated only when triggered
 
@@ -36,6 +37,17 @@ Practical example: if two adapters need the same normalization, prefer one small
 
 Expand only non-green or unclear judgments into findings, and only when they create concrete behavior risk or maintenance cost; still cite concrete evidence for a green verdict.
 
+## Bloat factor
+
+Use Git, search and existing repo tools read-only. Compare a defined scope to a smaller equivalent preserving ownership, supported behavior, failure handling and distinct regression coverage.
+
+1. **Measure S.** State baseline, scope and unit. For a diff count additions still present against the chosen base, including in-scope new files. Exclude net churn and summed commits. For existing code count complete selected files or symbols. Include moved or extracted parts consistently. Separate production, tests and docs. Exclude generated, vendor, lockfile, binary and unrelated churn. Never extrapolate a sample.
+2. **Support R.** Cite deletion ranges, simpler equivalents or prior art and surviving proof. Choose compatible cuts within S. Count overlapping units once and subtract replacement costs once, wherever incurred. Exclude speculative, unpriced or behavior-changing cuts.
+3. **Report** S, net recoverable R, retained `S − R`, factor `S / (S − R)` and `100 × R / S` percent recoverable. Example: of 70 test additions, 60 distinct cuts need six replacement lines. R = 54, retained = 16, **4.38×**, **77.1%**.
+4. **Qualify.** Label modeled savings `estimated` with high, medium or low confidence and why. Report `verified` separately only with comparable measured before/after counts and proof the combined change preserves the contract. Size alone never establishes a finding.
+
+For zero S, unbuilt work, insufficient evidence or counts outside `0 ≤ R ≤ S`, report `unscored` and why. With positive S, supported R = 0 means no identified savings (1×). R = S means fully removable (100%, no finite factor).
+
 ## Core audit dimensions
 
 Every audit answers these questions, phrased relative to the chosen audit type and intended goal.
@@ -52,12 +64,10 @@ Every audit answers these questions, phrased relative to the chosen audit type a
   - Require only the bounds justified per the limit verdicts in `as-built-model.md`; verify cancellation, partial-work, retry, and user-visible behavior when each is reached.
   - For `bug_report`, treat missing repro closure or new adjacent regression risk as first-class findings.
 - `verification quality`
-  - Prioritize confidence over coverage theater.
-  - Prefer a layered suite with mostly integration where it buys meaningful confidence, plus narrower unit tests and fewer high-level tests.
-  - Flag brittle tests that assert implementation details, broad unrelated object equality, mock choreography, fragile snapshots, or other harmless-refactor breakpoints.
-  - Flag useless tests that duplicate lower-level coverage without adding confidence, or that mainly check framework behavior instead of product behavior.
-  - Flag needlessly costly tests: real sleeps or waits instead of controllable time, heavyweight fixtures or broad integration setup where a narrower test buys the same confidence, redundant per-test rebuilding of shared state, duplicated parameterization. Judge cost against confidence bought; a test-cost finding needs observable evidence (test code, measured runtime, or a CI signal) and targets the tests' own runtime cost, never missing benchmark coverage.
-  - Check whether tests, automated checks, and UAT cover the real contract, edge cases, and failure paths instead of only the happy path.
+  - Check whether tests, automated checks and UAT cover the contract, edges and failures. Prefer integration where it buys confidence, focused unit tests and fewer high-level checks.
+  - Flag brittle implementation assertions, unrelated object equality, mock choreography, fragile snapshots, framework-only tests and duplication that adds no distinct proof.
+  - Cite code, runtime or CI evidence of avoidable cost (real sleeps, heavy fixtures or integration setup, repeated rebuilding or parameterization). Explain how a cheaper check preserves confidence. Missing benchmarks alone say nothing about test runtime.
+  - Distinguish planned checks from observed runs. Flag repeated validation only with equivalent inputs and no required rerun. Require fresh evidence for changed inputs and integration risks. Cite timing and tokens only when recorded.
 - `complexity / maintainability`
   - Default to KISS: prefer simpler, clearer solutions over clever indirection.
   - Apply YAGNI: flag speculative abstraction, nested wrapper indirection, value-obscuring indirection (per `Simplicity / elegance`), generic APIs with one concrete use, parameterization or extension points without real consumers, and ceremony that does not protect a real boundary.
